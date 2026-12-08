@@ -79,6 +79,8 @@ module.exports = {
     name: '쇼핑로그',
     slug: 'webview',
     owner: 'shoppinglog',
+    // 2.0.0: 네이티브 셸 리라이트(탭·로그인·홈·적립내역·마이는 RN 화면, 나머지는 /web 웹뷰).
+    // 네이티브 의존성 변화는 없지만 1.x 설치본에 OTA 로 섞여 들어가지 않도록 런타임을 분리한다.
     // 1.6.0: ATT, secure OAuth and iOS Expo push. Native rebuild required.
     // 1.5.0: 네이티브 변경 없음. 콜드 스타트 직렬화 제거(잠금 화면 뒤에서 웹뷰를
     // 미리 로드) + 로딩 오버레이를 onLoadProgress 로 조기 해제 + 웹뷰 콜백 참조 고정.
@@ -93,7 +95,7 @@ module.exports = {
     // 같은 version 으로 빌드된 바이너리에만 배포된다 — 네이티브 모듈/설정이 다른
     // 구버전 앱이 새 JS를 받아 오동작하는 일을 막는다.
     // ⚠️ plugins/ios/android 블록이나 네이티브 의존성을 건드렸으면 반드시 올릴 것.
-    version: '1.6.0',
+    version: '2.0.0',
     runtimeVersion: {
       policy: 'appVersion',
     },

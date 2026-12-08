@@ -19,7 +19,14 @@ function toIdString(value: unknown): string {
   return '';
 }
 
-export function useNativeBridge(webViewRef: RefObject<WebView | null>, goTo: (url: string) => void) {
+export function useNativeBridge(
+  webViewRef: RefObject<WebView | null>,
+  goTo: (url: string) => void,
+  // 네이티브 셸에서는 푸시 알림 탭을 루트 레이아웃이 처리한다. 웹뷰 화면마다
+  // 같은 알림 응답을 다시 처리하면 열려 있던 페이지가 엉뚱하게 이동하므로 끈다.
+  options: { handleNotificationResponses?: boolean } = {},
+) {
+  const handleNotificationResponses = options.handleNotificationResponses ?? true;
   // window.SLNative.* 는 자사 웹이 정의한 함수다. 결제/로그인 때문에 타사
   // 도메인이 떠 있는 동안 그대로 주입하면 FCM 토큰 같은 값을 그쪽 페이지에
   // 넘겨주게 되므로, RN → 웹 방향 호출은 전부 이 오리진 가드를 통과시킨다.
@@ -43,12 +50,13 @@ export function useNativeBridge(webViewRef: RefObject<WebView | null>, goTo: (ur
 
   const lastResponse = Notifications.useLastNotificationResponse();
   useEffect(() => {
+    if (!handleNotificationResponses) return;
     const url = lastResponse?.notification.request.content.data?.url;
     if (typeof url === 'string' && url.length > 0) {
       haptics.success();
       goTo(url);
     }
-  }, [lastResponse, goTo]);
+  }, [lastResponse, goTo, handleNotificationResponses]);
 
   // 웹(native-push.js)에 플랫폼별 FCM/Expo 토큰을 넘겨 로그인 사용자로 등록한다.
   // (RN → 웹 방향 계약: Shopping_log 레포 docs/RN_BRIDGE.md)
