@@ -18,7 +18,6 @@ const SECTIONS: { title: string; items: Entry[] }[] = [
       { title: '룰렛', subtitle: '하루 한 번 돌리고 캐시 받기', path: '/roulette', icon: { ios: 'circle.dotted', android: 'casino' }, color: '#8B5CF6' },
       { title: '포인트 뽑기', subtitle: '쿠팡 포인트로 상품 뽑기', path: '/point-draw', icon: { ios: 'shippingbox.fill', android: 'redeem' }, color: '#EC4899' },
       { title: '행운의 곰', subtitle: '미니게임하고 보상 받기', path: '/lucky-bear', icon: { ios: 'pawprint.fill', android: 'pets' }, color: '#A16207' },
-      { title: '코스피 예측', subtitle: '오를까 내릴까 맞히기', path: '/kospi', icon: { ios: 'chart.line.uptrend.xyaxis', android: 'trending_up' }, color: '#EF4444' },
       { title: '토너먼트', subtitle: '다른 유저와 대결', path: '/tournament', icon: { ios: 'trophy.fill', android: 'emoji_events' }, color: '#F97316' },
     ],
   },
