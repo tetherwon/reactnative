@@ -10,6 +10,9 @@ import { ApiError, errorMessage } from '@/lib/api';
 import { beginOAuth, cancelOAuth, exchangeOAuthCode } from '@/lib/authGate';
 import { APP_ORIGIN } from '@/lib/externalLinks';
 import { loginWithKakao } from '@/lib/kakaoLogin';
+import {
+  googleNativeSupported, NativeLoginUnavailable, signInWithAppleNative, signInWithGoogleNative,
+} from '@/lib/nativeSocialLogin';
 import { useSession } from '@/lib/session';
 import { colors, font, space } from '@/lib/theme';
 
@@ -18,7 +21,7 @@ const APP_AUTH_REDIRECT_PREFIX = 'webview://auth';
 type Provider = 'kakao' | 'apple' | 'google' | 'email';
 
 export default function LoginScreen() {
-  const { signIn, signInWithEmail, signInWithKakaoToken } = useSession();
+  const { signIn, signInWithEmail, signInWithKakaoToken, signInWithGoogleToken, signInWithAppleToken } = useSession();
   const [agreed, setAgreed] = useState(false);
   const [marketing, setMarketing] = useState(false);
   const [busy, setBusy] = useState<Provider | null>(null);
@@ -72,12 +75,10 @@ export default function LoginScreen() {
     }
   }, [requireConsent, signInWithKakaoToken, agreed, marketing, done]);
 
-  // 애플·구글은 서버 OAuth 를 시스템 인증 세션(Custom Tab / ASWebAuthenticationSession)으로
+  // 폴백: 서버 OAuth 를 시스템 인증 세션(Custom Tab / ASWebAuthenticationSession)으로
   // 열고, 콜백이 돌려준 1회용 code 를 PKCE verifier 로 교환한다(authGate.ts).
-  // 구글은 임베디드 웹뷰 로그인을 막으므로 반드시 이 경로로 가야 한다.
-  const onOAuth = useCallback(async (provider: 'apple' | 'google') => {
-    if (!requireConsent()) return;
-    setBusy(provider);
+  // 네이티브 SDK 를 쓸 수 없을 때(설정 전·플레이 서비스 없음 등)만 탄다.
+  const browserOAuth = useCallback(async (provider: 'apple' | 'google') => {
     let attemptState: string | undefined;
     try {
       const params = new URLSearchParams({ agree: '1' });
@@ -95,9 +96,36 @@ export default function LoginScreen() {
       Alert.alert('로그인 실패', '로그인을 다시 시작해 주세요.');
     } finally {
       if (attemptState) await cancelOAuth(attemptState).catch(() => {});
+    }
+  }, [marketing, signIn, done]);
+
+  // 기본: 네이티브 계정 시트(대부분의 RN 앱 방식). 브라우저를 띄우지 않아 '앱이 꺼진 것처럼'
+  // 보이지 않고, 로그인 뒤 앱으로 못 돌아오는 문제도 없다. 서버가 토큰 서명을 검증한다.
+  const onOAuth = useCallback(async (provider: 'apple' | 'google') => {
+    if (!requireConsent()) return;
+    setBusy(provider);
+    try {
+      if (provider === 'google') {
+        if (!googleNativeSupported()) throw new NativeLoginUnavailable('google_not_configured');
+        const idToken = await signInWithGoogleNative();
+        await signInWithGoogleToken(idToken, agreed, marketing);
+      } else {
+        const cred = await signInWithAppleNative();
+        await signInWithAppleToken(cred, agreed, marketing);
+      }
+      done();
+    } catch (error) {
+      const message = (error as Error)?.message;
+      if (message === 'cancelled' || message === 'in_progress') return;
+      if (error instanceof NativeLoginUnavailable) {
+        await browserOAuth(provider);
+        return;
+      }
+      Alert.alert('로그인 실패', error instanceof ApiError ? error.detail : '잠시 후 다시 시도해 주세요.');
+    } finally {
       setBusy(null);
     }
-  }, [requireConsent, marketing, signIn, done]);
+  }, [requireConsent, agreed, marketing, signInWithGoogleToken, signInWithAppleToken, browserOAuth, done]);
 
   const onEmail = useCallback(async () => {
     if (!email.trim() || !password) return;

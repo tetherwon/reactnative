@@ -1,6 +1,7 @@
 import * as SecureStore from 'expo-secure-store';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { api, ApiError, setApiToken, setUnauthorizedHandler } from './api';
+import { signOutGoogleNative } from './nativeSocialLogin';
 import { getNativePushTokenAsync, type NativePushToken } from './notifications';
 import type { User } from './types';
 
@@ -23,6 +24,12 @@ type SessionValue = {
   signIn: (token: string) => Promise<void>;
   signInWithEmail: (email: string, password: string) => Promise<void>;
   signInWithKakaoToken: (accessToken: string, agreed: boolean, marketing: boolean) => Promise<void>;
+  /** 네이티브 구글 로그인 SDK 의 idToken 으로 로그인/가입. */
+  signInWithGoogleToken: (idToken: string, agreed: boolean, marketing: boolean) => Promise<void>;
+  /** Sign in with Apple 의 identityToken 으로 로그인/가입. */
+  signInWithAppleToken: (
+    cred: { identityToken: string; nonce: string; fullName: string | null }, agreed: boolean, marketing: boolean,
+  ) => Promise<void>;
   signOut: () => Promise<void>;
   refreshUser: () => Promise<void>;
 };
@@ -116,6 +123,24 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     await signIn(res.token);
   }, [signIn]);
 
+  const signInWithGoogleToken = useCallback(async (idToken: string, agreed: boolean, marketing: boolean) => {
+    const res = await api<LoginResult>('/api/auth/google/token', {
+      method: 'POST', body: { id_token: idToken, agreed, marketing }, clearOn401: false,
+    });
+    await signIn(res.token);
+  }, [signIn]);
+
+  const signInWithAppleToken = useCallback(async (
+    cred: { identityToken: string; nonce: string; fullName: string | null }, agreed: boolean, marketing: boolean,
+  ) => {
+    const res = await api<LoginResult>('/api/auth/apple/token', {
+      method: 'POST',
+      body: { identity_token: cred.identityToken, nonce: cred.nonce, full_name: cred.fullName, agreed, marketing },
+      clearOn401: false,
+    });
+    await signIn(res.token);
+  }, [signIn]);
+
   const signOut = useCallback(async () => {
     // 이 기기의 푸시 토큰을 먼저 끊고(로그아웃 후 남의 알림이 오지 않게) 서버 세션을 닫는다.
     const push = pushRef.current;
@@ -125,6 +150,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     }
     await api('/api/auth/logout', { method: 'POST', clearOn401: false }).catch(() => {});
     pushRef.current = null;
+    await signOutGoogleNative();
     await clearLocal();
   }, [clearLocal]);
 
@@ -136,8 +162,10 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   }, [loadUser, token]);
 
   const value = useMemo<SessionValue>(() => ({
-    ready, token, user, signIn, signInWithEmail, signInWithKakaoToken, signOut, refreshUser,
-  }), [ready, token, user, signIn, signInWithEmail, signInWithKakaoToken, signOut, refreshUser]);
+    ready, token, user, signIn, signInWithEmail, signInWithKakaoToken, signInWithGoogleToken,
+    signInWithAppleToken, signOut, refreshUser,
+  }), [ready, token, user, signIn, signInWithEmail, signInWithKakaoToken, signInWithGoogleToken,
+    signInWithAppleToken, signOut, refreshUser]);
 
   return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>;
 }

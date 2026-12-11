@@ -31,6 +31,18 @@ if (process.env.EAS_BUILD_PLATFORM === 'ios' && !ADMOB_IOS_APP_ID.trim()) {
   );
 }
 
+// 네이티브 구글 로그인(@react-native-google-signin/google-signin).
+// GOOGLE_WEB_CLIENT_ID: 서버 GOOGLE_CLIENT_ID 와 같은 '웹' OAuth 클라이언트 ID. 이걸 SDK 에 주면
+//   idToken 의 aud 가 이 값이 되어 서버가 그대로 검증한다. 공개값이라 비밀이 아니다.
+//   안드로이드는 같은 구글 클라우드 프로젝트에 '안드로이드' OAuth 클라이언트(패키지명 +
+//   업로드 키·플레이 앱 서명 키의 SHA-1)가 등록돼 있어야 한다. 없으면 DEVELOPER_ERROR →
+//   앱이 브라우저 로그인으로 폴백한다(로그인이 막히지는 않는다).
+// GOOGLE_IOS_URL_SCHEME: iOS OAuth 클라이언트의 '역순 클라이언트 ID'
+//   (com.googleusercontent.apps.XXXX). 이 스킴 없이 iOS SDK 를 부르면 앱이 죽으므로,
+//   값이 있을 때만 플러그인을 넣고 iOS 네이티브 구글 로그인을 켠다(없으면 브라우저 폴백).
+const GOOGLE_WEB_CLIENT_ID = (process.env.GOOGLE_WEB_CLIENT_ID || '').trim();
+const GOOGLE_IOS_URL_SCHEME = (process.env.GOOGLE_IOS_URL_SCHEME || '').trim();
+
 // iOS 광고 SDK(Google Mobile Ads, 애드팝콘)는 IDFA 를 쓰기 위해 App Tracking
 // Transparency 권한을 요청한다. Info.plist 에 이 문구가 없는데 SDK 가
 // requestTrackingAuthorization 을 호출하면 iOS 가 앱을 즉시 종료시킨다.
@@ -109,6 +121,8 @@ module.exports = {
     ios: {
       bundleIdentifier: 'store.shoppinglog.app',
       supportsTablet: true,
+      // Sign in with Apple 네이티브 시트(expo-apple-authentication) 엔타이틀먼트.
+      usesAppleSignIn: true,
       infoPlist: {
         ITSAppUsesNonExemptEncryption: false,
         NSCameraUsageDescription: '상품 사진을 촬영해 업로드하기 위해 카메라를 사용합니다.',
@@ -241,12 +255,19 @@ module.exports = {
       // 플레이 콘솔 '최적화된 리소스 축소가 사용 설정되지 않음' 경고 해소.
       // isShrinkResources 만으로는 예전 파이프라인이 돌아서 경고가 남는다.
       './plugins/withOptimizedResourceShrinking',
+      'expo-apple-authentication',
+      ...(GOOGLE_IOS_URL_SCHEME
+        ? [['@react-native-google-signin/google-signin', { iosUrlScheme: GOOGLE_IOS_URL_SCHEME }]]
+        : []),
     ],
     experiments: {
       typedRoutes: true,
       reactCompiler: true,
     },
     extra: {
+      // 네이티브 소셜 로그인 설정(src/lib/nativeSocialLogin.ts). 비어 있으면 브라우저 로그인.
+      googleWebClientId: GOOGLE_WEB_CLIENT_ID,
+      googleIosNative: Boolean(GOOGLE_IOS_URL_SCHEME),
       eas: {
         projectId: 'fbefbc24-be24-43b4-99a1-208cdead860b',
       },
