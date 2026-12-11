@@ -19,7 +19,10 @@ function load(platform, env) {
   vm.runInNewContext(js, { exports, process: { env }, __DEV__: false,
     require: name => name === 'react-native'
       ? { Platform: { OS: platform }, NativeModules: { RNAdPopcornRewardModule: {} } }
-      : sdk,
+      : /tracking$/.test(name)
+        // ATT 대기는 즉시 끝난 것으로 — 동기 thenable 로 호출 순서를 그대로 검사한다.
+        ? { ensureTrackingPermission: () => ({ then: (fn) => { fn(); return { catch() {} }; } }) }
+        : sdk,
   });
   return { open: exports.openOfferwall, calls };
 }

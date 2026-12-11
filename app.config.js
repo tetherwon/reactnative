@@ -35,8 +35,15 @@ if (['ios', 'android'].includes(process.env.EAS_BUILD_PLATFORM) && !KAKAO_NATIVE
 // 그래서 iOS 빌드에서 ADMOB_IOS_APP_ID 가 없으면 빌드를 세워 실수로 안드로이드
 // 값이 IPA 에 들어가는 걸 막는다(절차: docs/RELEASE.md).
 const ADMOB_ANDROID_APP_ID =
-  process.env.ADMOB_ANDROID_APP_ID || 'ca-app-pub-1856287061134936~8519744143';
-const ADMOB_IOS_APP_ID = process.env.ADMOB_IOS_APP_ID || '';
+  (process.env.ADMOB_ANDROID_APP_ID || 'ca-app-pub-1856287061134936~8519744143').trim();
+const ADMOB_IOS_APP_ID = (process.env.ADMOB_IOS_APP_ID || '').trim();
+
+// 광고 단위 ID(/)를 앱 ID(~) 자리에 넣으면 Android ContentProvider가
+// JS 시작 전에 종료될 수 있다. 원격 빌드에서 값은 노출하지 않고 형식만 검사한다.
+if (process.env.EAS_BUILD === 'true' && process.env.EAS_BUILD_PLATFORM === 'android' &&
+    !/^ca-app-pub-\d{16}~\d{10}$/.test(ADMOB_ANDROID_APP_ID)) {
+  throw new Error('ADMOB_ANDROID_APP_ID 형식이 잘못되었습니다. 광고 단위 ID(/)가 아닌 앱 ID(ca-app-pub-…~…)를 사용하세요.');
+}
 
 if (process.env.EAS_BUILD_PLATFORM === 'ios' && !ADMOB_IOS_APP_ID.trim()) {
   throw new Error(
