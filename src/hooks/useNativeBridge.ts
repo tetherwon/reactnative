@@ -1,5 +1,5 @@
 import { useCallback, useEffect, type RefObject } from 'react';
-import { AppState } from 'react-native';
+import { AppState, Share } from 'react-native';
 import * as Notifications from 'expo-notifications';
 import type { WebView } from 'react-native-webview';
 import type { WebViewMessageEvent } from 'react-native-webview/lib/WebViewTypes';
@@ -82,6 +82,7 @@ export function useNativeBridge(
   // - KAKAO_LOGIN_REQUEST: 네이티브 카카오 SDK 로그인 → 웹의 Promise로 응답
   // - push:getToken: FCM 토큰 발급 → SLNative.registerPushToken 으로 응답
   // - admob:showRewarded: 보상형 광고 표시 → SLNative.onAdmobResult 로 응답
+  // - share: OS 공유 시트(초대 링크)
   // - adpopcorn:openOfferwall: 오퍼월 열기 → 닫히면 SLNative.onAdpopcornClosed 호출
   const onMessage = useCallback(
     (event: WebViewMessageEvent) => {
@@ -92,13 +93,21 @@ export function useNativeBridge(
       // 오퍼월 보상을 자기 앞으로 돌릴 수 있다. 오리진이 다르면 전부 무시한다.
       if (!isAppOrigin(event.nativeEvent.url)) return;
 
-      let data: { type?: string; id?: string; adUnit?: unknown; userId?: unknown };
+      let data: { type?: string; id?: string; adUnit?: unknown; userId?: unknown; message?: unknown };
       try {
         data = JSON.parse(event.nativeEvent.data);
       } catch {
         return;
       }
       if (!data || typeof data !== 'object' || Array.isArray(data)) return;
+
+      // 초대 공유 버튼: 안드 웹뷰엔 navigator.share 가 없어 OS 공유 시트를 대신 띄운다.
+      // 웹은 window.__SL_NATIVE_SHARE__ 가 있을 때만 이 메시지를 보낸다(web.tsx 주입).
+      if (data.type === 'share') {
+        const message = typeof data.message === 'string' ? data.message.slice(0, 2000) : '';
+        if (message) Share.share({ message }).catch(() => {});
+        return;
+      }
 
       if (data.type === 'push:getToken') {
         sendPushTokenToWeb();

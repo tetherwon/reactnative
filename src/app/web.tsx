@@ -185,7 +185,11 @@ export default function WebScreen() {
     }
   }, [clearLoadTimer]);
 
-  const beforeContent = useMemo(() => sessionScript + KAKAO_BRIDGE_INJECTED_JS, [sessionScript]);
+  // __SL_NATIVE_SHARE__: 이 빌드가 'share' 브리지를 처리한다는 표시(웹 invite 공유 버튼이 확인).
+  const beforeContent = useMemo(
+    () => 'window.__SL_NATIVE_SHARE__=true;' + sessionScript + KAKAO_BRIDGE_INJECTED_JS,
+    [sessionScript],
+  );
 
   return (
     <View style={styles.root}>

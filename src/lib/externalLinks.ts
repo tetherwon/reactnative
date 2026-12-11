@@ -164,8 +164,10 @@ export async function openExternalUrl(url: string): Promise<void> {
       return;
     }
 
-    const canOpen = await Linking.canOpenURL(url);
-    if (canOpen) await Linking.openURL(url);
+    // 결제·카드·본인인증 앱 스킴(ispmobile://, kb-acp:// …)도 canOpenURL 없이 바로 연다.
+    // iOS 는 Info.plist 에 선언 안 된 스킴이면 설치돼 있어도 canOpenURL 이 false 라
+    // 결제 앱이 영영 안 열렸다. 미설치면 openURL 이 reject → 아래 catch 로 무시.
+    await Linking.openURL(url);
   } catch {
     // 설치되지 않은 앱 등 — 무시 (앱이 죽지 않도록)
   }
