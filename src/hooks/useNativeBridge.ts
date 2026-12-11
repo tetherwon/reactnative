@@ -42,11 +42,9 @@ export function useNativeBridge(
 
   // 오퍼월이 닫히면 웹에 알려 잔액을 갱신시킨다. 리스너는 앱 생애주기 동안 1회만 등록.
   // (RN → 웹 방향 계약: Shopping_log 레포 docs/RN_BRIDGE.md)
-  useEffect(() => {
-    ensureAdpopcornListeners(() => {
-      injectIntoApp('window.SLNative&&window.SLNative.onAdpopcornClosed();');
-    });
-  }, [injectIntoApp]);
+  useEffect(() => ensureAdpopcornListeners(() => {
+    injectIntoApp('window.SLNative&&window.SLNative.onAdpopcornClosed();');
+  }), [injectIntoApp]);
 
   const lastResponse = Notifications.useLastNotificationResponse();
   useEffect(() => {

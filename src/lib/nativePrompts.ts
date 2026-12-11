@@ -3,7 +3,7 @@ import { AppState } from 'react-native';
 // Serialize ATT, notification permissions and biometrics across the entire app.
 let tail: Promise<unknown> = Promise.resolve();
 
-export async function waitForActive(): Promise<void> {
+async function waitForActive(): Promise<void> {
   if (AppState.currentState === 'active') return;
   await new Promise<void>((resolve) => {
     const sub = AppState.addEventListener('change', (state) => {

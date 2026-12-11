@@ -71,15 +71,24 @@ function ensureAppKey() {
 }
 
 let listenersReady = false;
+let currentOnClosed: (() => void) | null = null;
 
 /**
- * 오퍼월 닫힘 이벤트를 구독한다. 앱 시작 시 1회만 등록하면 된다.
+ * 오퍼월 닫힘 이벤트를 구독한다. 네이티브 리스너는 앱 생애주기 동안 1회만 등록하고,
+ * 콜백은 '지금 떠 있는' 웹 화면 것으로 계속 갈아 끼운다. 첫 화면의 콜백을 그대로 물고
+ * 있으면 그 화면이 닫힌 뒤엔 잔액 갱신이 영영 전달되지 않는다.
+ * 반환값으로 해제 함수를 준다(화면 언마운트 시 자기 콜백만 지운다).
  */
-export function ensureAdpopcornListeners(onClosed: () => void) {
+export function ensureAdpopcornListeners(onClosed: () => void): () => void {
+  currentOnClosed = onClosed;
   const m = getModule();
-  if (!m || listenersReady) return;
-  listenersReady = true;
-  m.default.addListener(m.AdPopcornRewardEvents.OnClosedOfferWallPage, onClosed);
+  if (m && !listenersReady) {
+    listenersReady = true;
+    m.default.addListener(m.AdPopcornRewardEvents.OnClosedOfferWallPage, () => currentOnClosed?.());
+  }
+  return () => {
+    if (currentOnClosed === onClosed) currentOnClosed = null;
+  };
 }
 
 /**

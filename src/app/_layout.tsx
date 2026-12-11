@@ -6,7 +6,7 @@ import { AppState } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import AppLockGate from '@/components/AppLockGate';
-import { openExternalUrl, resolveNavigationTarget } from '@/lib/externalLinks';
+import { APP_ORIGIN, openExternalUrl, resolveNavigationTarget } from '@/lib/externalLinks';
 import { SessionProvider } from '@/lib/session';
 import { colors } from '@/lib/theme';
 import { ensureTrackingPermission } from '@/lib/tracking';
@@ -27,8 +27,14 @@ function useNotificationNavigation() {
       if (/^https?:/i.test(raw)) void openExternalUrl(raw);
       return;
     }
-    const path = url.replace(/^https:\/\/shoppinglog\.store/, '') || '/';
-    if (path === '/' || path === '') router.navigate('/');
+    // 자사 주소만 웹 화면으로 연다. 신뢰 도메인이라도 남의 주소(결제·카카오 등)는
+    // /web 이 경로만 받으므로 홈으로 떨어진다 — 외부로 연다.
+    if (!url.startsWith(`${APP_ORIGIN}/`) && url !== APP_ORIGIN) {
+      void openExternalUrl(url);
+      return;
+    }
+    const path = url.slice(APP_ORIGIN.length) || '/';
+    if (path === '/') router.navigate('/');
     else router.push({ pathname: '/web', params: { path } });
   }, [lastResponse]);
 }

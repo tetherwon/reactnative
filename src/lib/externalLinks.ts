@@ -91,17 +91,13 @@ const NATIVE_OAUTH_START_PATHS = ['/auth/google', '/auth/apple', '/auth/kakao'];
 export function isNativeOAuthStartUrl(url: string): boolean {
   try {
     const parsed = new URL(url);
+    // link=1 은 '로그인한 계정에 소셜 계정 연동'이다. 네이티브 로그인 화면으로 보내면
+    // 연동이 아니라 다른 계정으로 로그인(전환·신규 가입)돼 버리므로 웹 흐름에 맡긴다.
+    if (parsed.searchParams.has('link')) return false;
     return parsed.origin === APP_ORIGIN && NATIVE_OAUTH_START_PATHS.includes(parsed.pathname);
   } catch { return false; }
 }
 
-// 안드로이드에서 외부 브라우저로 다운로드시킬 문서 확장자.
-// (이미지(jpg/png)는 쿼리스트링 오탐 위험이 있어 제외 — 웹뷰에서 봐도 무방)
-const DOWNLOAD_EXT = /\.(pdf|xlsx?|csv|zip|hwp|docx?|pptx?)(\?|#|$)/i;
-
-export function isDownloadUrl(url: string): boolean {
-  return /^https?:/i.test(url) && DOWNLOAD_EXT.test(url);
-}
 
 // intent:// URL 에서 브라우저 폴백 주소 추출 (예: 결제/인증 앱 미설치 시)
 function extractIntentFallback(intentUrl: string): string | null {

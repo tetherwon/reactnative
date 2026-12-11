@@ -31,7 +31,6 @@ const SECTIONS: { title: string; items: Entry[] }[] = [
   {
     title: '더 아끼기',
     items: [
-      { title: '가격로그', subtitle: '찜한 상품 최저가 추적', path: '/price-log', icon: { ios: 'chart.xyaxis.line', android: 'monitoring' }, color: '#0EA5E9' },
       { title: '할인로그', subtitle: '지금 쓸 수 있는 할인 모음', path: '/discount-log', icon: { ios: 'tag.fill', android: 'sell' }, color: '#E11D48' },
       { title: '할인 쿠폰', subtitle: '제휴몰 쿠폰 모음', path: '/coupons', icon: { ios: 'scissors', android: 'content_cut' }, color: '#6366F1' },
       { title: '친구 초대', subtitle: '초대하면 둘 다 캐시 적립', path: '/invite', icon: { ios: 'person.2.fill', android: 'group_add' }, color: '#14B8A6' },

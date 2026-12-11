@@ -18,7 +18,7 @@ import { colors, font, space } from '@/lib/theme';
 
 const APP_AUTH_REDIRECT_PREFIX = 'webview://auth';
 
-type Provider = 'kakao' | 'apple' | 'google' | 'email';
+type Provider = 'kakao' | 'apple' | 'google' | 'email' | 'deeplink';
 
 export default function LoginScreen() {
   const { signIn, signInWithEmail, signInWithKakaoToken, signInWithGoogleToken, signInWithAppleToken } = useSession();
@@ -41,7 +41,7 @@ export default function LoginScreen() {
   useEffect(() => {
     if (typeof code !== 'string' || typeof state !== 'string' || handledCode.current === code) return;
     handledCode.current = code;
-    setBusy('google');
+    setBusy('deeplink');
     exchangeOAuthCode(code, state)
       .then(async (token) => {
         // null = 이미 인증 세션 쪽에서 같은 code 를 교환함(안드로이드는 딥링크가

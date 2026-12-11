@@ -25,8 +25,11 @@ const STATUS_LABEL: Record<string, { text: string; color: string }> = {
 export default function HistoryScreen() {
   const { token } = useSession();
   const [segment, setSegment] = useState<Segment>('shopping');
-  const [overview, setOverview] = useState<Overview | null>(null);
-  const [coupang, setCoupang] = useState<CoupangHistory | null>(null);
+  // 데이터마다 '누구 토큰으로 받았는지'를 같이 둔다. 계정이 바뀌면(로그아웃·다른 계정)
+  // 새 응답이 오기 전까지 이전 사람 숫자를 보여주지 않는다.
+  const [data, setData] = useState<{ owner: string; overview: Overview; coupang: CoupangHistory | null } | null>(null);
+  const overview = data && data.owner === token ? data.overview : null;
+  const coupang = data && data.owner === token ? data.coupang : null;
   const [error, setError] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
 
@@ -37,8 +40,7 @@ export default function HistoryScreen() {
         api<Overview>('/api/me/overview'),
         api<CoupangHistory>('/api/coupang-points/history').catch(() => null),
       ]);
-      setOverview(ov);
-      setCoupang(cp);
+      setData({ owner: token, overview: ov, coupang: cp });
       setError(null);
     } catch (e) {
       setError(errorMessage(e));

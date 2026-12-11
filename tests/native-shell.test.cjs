@@ -19,7 +19,7 @@ const ORIGIN = { APP_ORIGIN: 'https://shoppinglog.store' };
 test('web screen only accepts first-party paths', () => {
   const { safeWebPath } = load('src/lib/webSession.ts', { './externalLinks': ORIGIN });
   assert.equal(safeWebPath('/charge'), '/charge');
-  assert.equal(safeWebPath('/price-log/coupang/123?x=1'), '/price-log/coupang/123?x=1');
+  assert.equal(safeWebPath('/store/item/123?x=1'), '/store/item/123?x=1');
   for (const bad of ['//evil.com', 'https://evil.com', 'javascript:alert(1)', '/a"b', undefined, 42, ['/x']]) {
     assert.equal(safeWebPath(bad), '/', String(bad));
   }

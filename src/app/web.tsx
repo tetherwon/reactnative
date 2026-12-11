@@ -14,7 +14,7 @@ import { safeWebPath, sessionSyncScript } from '@/lib/webSession';
 import { colors } from '@/lib/theme';
 
 /**
- * 아직 네이티브로 옮기지 않은 웹 화면(충전소·룰렛·상점·가격로그 등)을 띄우는 화면.
+ * 아직 네이티브로 옮기지 않은 웹 화면(충전소·룰렛·상점 등)을 띄우는 화면.
  *
  * /web?path=/charge 처럼 자사 경로만 받는다. 로그인은 네이티브 세션이 주인이고,
  * 웹에는 같은 JWT 를 localStorage 'sl_token' 으로 주입한다 — 웹의 shared-utils.js 가

@@ -89,6 +89,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
           await loadUser().catch(() => {});
           void registerPush().then((r) => { pushRef.current = r; });
         }
+      } catch {
+        // 키체인이 잠긴 백그라운드 실행 등으로 저장소를 못 읽으면 로그아웃 상태로 시작한다.
       } finally {
         if (alive) setReady(true);
       }

@@ -107,7 +107,7 @@ module.exports = {
     slug: 'webview',
     owner: 'shoppinglog',
     // 2.0.0: 네이티브 셸 리라이트(탭·로그인·홈·적립내역·마이는 RN 화면, 나머지는 /web 웹뷰).
-    // 네이티브 의존성 변화는 없지만 1.x 설치본에 OTA 로 섞여 들어가지 않도록 런타임을 분리한다.
+    // 네이티브 로그인 SDK(구글·애플)가 추가됐고, 1.x 설치본에 OTA 로 섞여 들어가지 않도록 런타임을 분리한다.
     // 1.6.0: ATT, secure OAuth and iOS Expo push. Native rebuild required.
     // 1.5.0: 네이티브 변경 없음. 콜드 스타트 직렬화 제거(잠금 화면 뒤에서 웹뷰를
     // 미리 로드) + 로딩 오버레이를 onLoadProgress 로 조기 해제 + 웹뷰 콜백 참조 고정.
@@ -166,17 +166,12 @@ module.exports = {
     plugins: [
       'expo-router',
       'expo-secure-store',
-      // Pretendard(웹과 동일 브랜드 서체)를 네이티브에 임베드해 로딩 화면
-      // 태그라인 등 네이티브 Text에서 fontFamily:'Pretendard-Black'로 사용.
-      // config plugin 방식이라 빌드 시 포함돼 첫 화면부터 지연 없이 적용된다.
-      ['expo-font', { fonts: ['./assets/fonts/Pretendard-Black.otf'] }],
       [
         // 웹 스플래시(_splash.html)와 같은 파란 배경(#3182f6) 가운데 곰돌이.
         //
         // 안드로이드 12+ 시스템 스플래시는 '배경색 + 가운데 아이콘'만 가능해서
         // 웹처럼 문구·왼쪽 정렬 그림을 넣을 수 없다. 그래서 여기서는 색만 맞추고,
-        // 실제 웹 스플래시 화면은 웹뷰가 뜨기 전 JS 로딩 화면(src/app/index.tsx)이
-        // 그대로 그린다 — 시스템 스플래시 → 로딩 화면이 같은 색이라 이어져 보인다.
+        // 시스템 스플래시가 내려가면 곧바로 네이티브 홈 탭이 뜬다.
         //
         // icon.png는 배경이 #1371F9로 칠해져 있어 그대로 쓰면 새 배경색 위에
         // 파란 사각형이 드러난다. 배경만 투명하게 뺀 splash-icon.png를 쓴다
