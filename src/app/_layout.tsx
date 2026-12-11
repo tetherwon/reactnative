@@ -51,7 +51,19 @@ function RootNavigator() {
       }}
     >
       <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-      <Stack.Screen name="login" options={{ presentation: 'modal', headerShown: false }} />
+      {/* 로그인은 iOS·안드로이드 모두 '아래에서 올라오는' 바텀시트로 띄운다.
+          presentation: 'modal' 은 안드로이드에서 그냥 전체화면 푸시라 시트가 안 됐다. */}
+      <Stack.Screen
+        name="login"
+        options={{
+          presentation: 'formSheet',
+          headerShown: false,
+          sheetAllowedDetents: [0.92],
+          sheetGrabberVisible: true,
+          sheetCornerRadius: 20,
+          contentStyle: { backgroundColor: colors.bg },
+        }}
+      />
       <Stack.Screen name="notifications" options={{ title: '알림' }} />
       <Stack.Screen name="web" options={{ title: '' }} />
     </Stack>

@@ -140,10 +140,12 @@ export default function LoginScreen() {
     }
   }, [email, password, signInWithEmail, done]);
 
-  const openDoc = (path: string) => router.push({ pathname: '/web', params: { path } });
+  // 시트 위에서 router.push('/web')을 하면 웹 화면이 시트 '뒤' 스택에 깔려 안 보인다.
+  // 약관은 인앱 브라우저로 시트 위에 띄운다.
+  const openDoc = (path: string) => { void WebBrowser.openBrowserAsync(APP_ORIGIN + path); };
 
   return (
-    <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
+    <SafeAreaView style={styles.safe} edges={['bottom']}>
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <View style={styles.topBar}>
           <Pressable onPress={done} hitSlop={12} accessibilityLabel="닫기">
